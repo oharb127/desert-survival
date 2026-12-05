@@ -1,0 +1,49 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="DesertSurvival"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Clock="*uid://dj2dc1gc5qwm6"
+Stats="*uid://16i6icw8ttf7"
+ScenarioManager="*uid://b3msl3g4r332p"
+Leads="*uid://bu1oo63dha7pl"
+Routes="*uid://c0xy2pypthc05"
+Clues="*uid://cyknp3grw8vh7"
+StatusIcons="*uid://dp3neysb4umo3"
+Dialogue="*uid://8656encfv5gj"
+SleepUI="*uid://di70ajo4ylrxi"
+Items="*uid://c5tfi06gn1o8a"
+Inventory="*uid://bjv2d7ksbstep"
+Camp="*uid://ccqs3bnyf2i64"
+Perception="*uid://dycrne1a4nd6u"
+Monsters="*uid://c03qvnrbtap7e"
+Painter="*uid://fws6ypqbqanj"
+Audio="*uid://c0cca3u141f4"
+GameFlow="*uid://doo76uekbgq55"
+SaveGame="*uid://c8arote8y0cqv"
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"

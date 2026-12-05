@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://b4pru76gxo65a"]
+
+[ext_resource type="Script" uid="uid://dvqvht0gxrh2r" path="res://sun.gd" id="1_0xm2m"]
+[ext_resource type="Script" uid="uid://cp3t0nc8wfbow" path="res://player.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://dhi2r2fiy0asu" path="res://world_env.gd" id="2_lquwl"]
+[ext_resource type="Script" uid="uid://cuot3qqrsibdq" path="res://hud.gd" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://c4k6qe4kia6no" path="res://moon.gd" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://blly6qsq2sip2" path="res://hud_bars.gd" id="4_7mycd"]
+[ext_resource type="Script" uid="uid://bajgs05g32bpj" path="res://event_label.gd" id="5_272bh"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qwi4t"]
+albedo_color = Color(0.84705883, 0.72156864, 0.47058824, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m0mre"]
+size = Vector3(3000, 1, 3000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m0mre"]
+size = Vector3(3000, 1, 3000)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ynsy3"]
+
+[sub_resource type="Sky" id="Sky_qwi4t"]
+sky_material = SubResource("ProceduralSkyMaterial_ynsy3")
+
+[sub_resource type="Environment" id="Environment_m0mre"]
+background_mode = 2
+sky = SubResource("Sky_qwi4t")
+ambient_light_source = 3
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_m0mre"]
+
+[node name="World" type="Node3D" unique_id=1858925333]
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=515449274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=2124318703]
+material_override = SubResource("StandardMaterial3D_qwi4t")
+mesh = SubResource("BoxMesh_m0mre")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=1994372958]
+shape = SubResource("BoxShape3D_m0mre")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2072711524]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 0, 0)
+shadow_enabled = true
+script = ExtResource("1_0xm2m")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1809710941]
+environment = SubResource("Environment_m0mre")
+script = ExtResource("2_lquwl")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=898154824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("1_ig7tw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=1564262112]
+shape = SubResource("CapsuleShape3D_m0mre")
+
+[node name="Head" type="Node3D" parent="Player" unique_id=314261010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=1672409709]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=362205882]
+script = ExtResource("4_7mycd")
+
+[node name="EventLabel" type="Label" parent="CanvasLayer" unique_id=1774940627]
+offset_left = 20.0
+offset_top = 290.0
+offset_right = 60.0
+offset_bottom = 313.0
+script = ExtResource("5_272bh")
+
+[node name="Label" type="Label" parent="CanvasLayer" unique_id=557746942]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 60.0
+offset_bottom = 43.0
+script = ExtResource("3_h2yge")
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=129829007]
+light_color = Color(0.6156863, 0.7058824, 1, 1)
+shadow_enabled = true
+script = ExtResource("4_1bvp3")

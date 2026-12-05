@@ -1,0 +1,295 @@
+{
+  "_comment": "People encounters, loaded together with scenarios.json. Choice fields: label, consume (items you pay), steal (number of item stacks taken), effects (stat changes), outcomes (weighted). Outcome fields: text, effects, give (items you receive), clue (random, full, legs, direction, warning, inaccurate), lead (true adds a compass mark).",
+  "scenarios": [
+	{
+	  "id": "wounded_survivor",
+	  "name": "Wounded Survivor",
+	  "description": "A wounded survivor asks for help. May reward you, give directions, or turn out dangerous.",
+	  "day_range": { "min": 1, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.35,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 1,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "c9b8a0", "size": [0.8, 1.8, 0.8], "distance": 55,
+		"found_text": "Someone is slumped in the sand ahead, waving weakly.",
+		"dialogue": {
+		  "speaker": "Wounded Survivor",
+		  "text": "Please... water. I can't walk any further.",
+		  "choices": [
+			{
+			  "label": "Give him a water bottle",
+			  "consume": [ { "id": "water_bottle", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 0.5, "text": "He drinks, then tells you about a route he heard about.", "clue": "legs" },
+				{ "weight": 0.3, "text": "He presses a crumpled note and a tin of food into your hand.", "clue": "random", "give": [ { "id": "canned_food", "count": 1 } ] },
+				{ "weight": 0.2, "text": "It was a trap. He hits you and runs off.", "effects": { "health": -15 } }
+			  ]
+			},
+			{
+			  "label": "Bandage his wounds",
+			  "consume": [ { "id": "bandage", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 0.7, "text": "He is deeply grateful. He gives you a ring and tells you about the road.", "clue": "direction", "give": [ { "id": "gold_ring", "count": 1 } ] },
+				{ "weight": 0.3, "text": "He thanks you quietly and passes out." }
+			  ]
+			},
+			{
+			  "label": "Search his pockets",
+			  "outcomes": [
+				{ "weight": 0.7, "text": "You find a dirty note.", "clue": "random" },
+				{ "weight": 0.3, "text": "He is not as weak as he looked. He hits you.", "effects": { "health": -20 } }
+			  ]
+			}
+		  ]
+		}
+	  }
+	},
+	{
+	  "id": "survivor_camp",
+	  "name": "Survivor Camp",
+	  "description": "A group of survivors camping nearby.",
+	  "day_range": { "min": 1, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.3,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 1,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "7a9a6a", "size": [0.8, 1.8, 0.8], "distance": 60,
+		"found_text": "Smoke rises ahead. A figure watches you from a small camp.",
+		"dialogue": {
+		  "speaker": "Camp Leader",
+		  "text": "Keep your hands where we can see them. What do you want?",
+		  "choices": [
+			{
+			  "label": "Ask for food and water",
+			  "outcomes": [
+				{ "weight": 0.6, "text": "They share a little of what they have.", "give": [ { "id": "water_bottle", "count": 1 }, { "id": "canned_food", "count": 1 } ] },
+				{ "weight": 0.4, "text": "They refuse and tell you to move on." }
+			  ]
+			},
+			{
+			  "label": "Ask about the road",
+			  "outcomes": [
+				{ "weight": 1.0, "text": "One of them scratches part of a route into the sand.", "clue": "legs" }
+			  ]
+			},
+			{
+			  "label": "Trade a gold ring for supplies",
+			  "consume": [ { "id": "gold_ring", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 1.0, "text": "They gladly trade.", "give": [ { "id": "water_bottle", "count": 2 }, { "id": "canned_food", "count": 1 }, { "id": "bandage", "count": 1 } ] }
+			  ]
+			}
+		  ]
+		}
+	  }
+	},
+	{
+	  "id": "bandits",
+	  "name": "Hostile Bandits",
+	  "description": "A hostile group of bandits demands your supplies.",
+	  "day_range": { "min": 2, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.3,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 1,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "8a3a3a", "size": [0.9, 1.9, 0.9], "distance": 50,
+		"found_text": "Armed men block the way ahead.",
+		"dialogue": {
+		  "speaker": "Bandit",
+		  "text": "Drop your supplies and nobody gets hurt.",
+		  "choices": [
+			{
+			  "label": "Hand over your supplies",
+			  "steal": 2,
+			  "outcomes": [
+				{ "weight": 1.0, "text": "They take what they want and let you pass. One mutters about a dangerous road.", "clue": "warning" }
+			  ]
+			},
+			{
+			  "label": "Refuse and run",
+			  "outcomes": [
+				{ "weight": 0.5, "text": "You get away, bruised.", "effects": { "health": -10 } },
+				{ "weight": 0.5, "text": "They catch you and beat you.", "effects": { "health": -30, "hydration": -10 } }
+			  ]
+			},
+			{
+			  "label": "Bluff",
+			  "outcomes": [
+				{ "weight": 0.35, "text": "They back off, and one drops a note as they leave.", "clue": "random" },
+				{ "weight": 0.65, "text": "They laugh and beat you.", "effects": { "health": -25 } }
+			  ]
+			}
+		  ]
+		}
+	  }
+	},
+	{
+	  "id": "suspicious_traveler",
+	  "name": "Suspicious Traveler",
+	  "description": "A traveler who might offer information, for a price.",
+	  "day_range": { "min": 1, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.3,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 1,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "6a6a8a", "size": [0.8, 1.8, 0.8], "distance": 55,
+		"found_text": "A hooded traveler stands off the road, watching you.",
+		"dialogue": {
+		  "speaker": "Hooded Traveler",
+		  "text": "You do not look like a thief. I might know something useful... for a price.",
+		  "choices": [
+			{
+			  "label": "Pay him a can of food",
+			  "consume": [ { "id": "canned_food", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 0.5, "text": "He gives you what he knows.", "clue": "legs" },
+				{ "weight": 0.35, "text": "He mumbles something. You are not sure you believe him.", "clue": "inaccurate" },
+				{ "weight": 0.15, "text": "He takes the food and disappears into the dunes." }
+			  ]
+			},
+			{
+			  "label": "Offer a gold ring",
+			  "consume": [ { "id": "gold_ring", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 0.8, "text": "He grins and tells you everything he knows.", "clue": "full" },
+				{ "weight": 0.2, "text": "He takes the ring and tells you a pack of lies.", "clue": "inaccurate" }
+			  ]
+			},
+			{
+			  "label": "Ask him to talk for free",
+			  "outcomes": [
+				{ "weight": 0.4, "text": "He grunts out a few words.", "clue": "direction" },
+				{ "weight": 0.6, "text": "He laughs and walks away." }
+			  ]
+			}
+		  ]
+		}
+	  }
+	},
+	{
+	  "id": "lone_merchant",
+	  "name": "Lone Merchant",
+	  "description": "A merchant traveling alone. Trades supplies and information.",
+	  "day_range": { "min": 1, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.25,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 2,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "c9a227", "size": [0.8, 1.8, 0.8], "distance": 55,
+		"found_text": "A merchant with a heavy pack is resting by the road.",
+		"dialogue": {
+		  "speaker": "Merchant",
+		  "text": "Supplies for supplies, information for valuables. I am not a charity.",
+		  "choices": [
+			{
+			  "label": "Trade a can of food for a water bottle",
+			  "consume": [ { "id": "canned_food", "count": 1 } ],
+			  "outcomes": [ { "weight": 1.0, "text": "A fair trade.", "give": [ { "id": "water_bottle", "count": 1 } ] } ]
+			},
+			{
+			  "label": "Trade a water bottle for a can of food",
+			  "consume": [ { "id": "water_bottle", "count": 1 } ],
+			  "outcomes": [ { "weight": 1.0, "text": "He nods and hands over some food.", "give": [ { "id": "canned_food", "count": 1 } ] } ]
+			},
+			{
+			  "label": "Buy a bandage (1 can of food)",
+			  "consume": [ { "id": "canned_food", "count": 1 } ],
+			  "outcomes": [ { "weight": 1.0, "text": "He digs a clean bandage out of his pack.", "give": [ { "id": "bandage", "count": 1 } ] } ]
+			},
+			{
+			  "label": "Buy a map note (1 gold ring)",
+			  "consume": [ { "id": "gold_ring", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 0.7, "text": "He sells you a worn note.", "clue": "legs" },
+				{ "weight": 0.3, "text": "He pulls out a full route map and takes the ring.", "clue": "full" }
+			  ]
+			},
+			{
+			  "label": "Sell a gold ring for supplies",
+			  "consume": [ { "id": "gold_ring", "count": 1 } ],
+			  "outcomes": [ { "weight": 1.0, "text": "He weighs the ring and smiles.", "give": [ { "id": "water_bottle", "count": 1 }, { "id": "canned_food", "count": 1 } ] } ]
+			}
+		  ]
+		}
+	  }
+	},
+	{
+	  "id": "survivor_warning",
+	  "name": "Worried Survivor",
+	  "description": "A survivor who warns the player about a dangerous area.",
+	  "day_range": { "min": 1, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.25,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 1,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "a08a70", "size": [0.8, 1.8, 0.8], "distance": 55,
+		"found_text": "A survivor is hurrying toward you, shaking his head.",
+		"dialogue": {
+		  "speaker": "Worried Survivor",
+		  "text": "Turn back! Something bad is out there. I barely got away.",
+		  "choices": [
+			{
+			  "label": "Ask what he saw",
+			  "outcomes": [ { "weight": 1.0, "text": "He tells you which way to avoid.", "clue": "warning" } ]
+			},
+			{
+			  "label": "Ask where it is safe",
+			  "outcomes": [
+				{ "weight": 0.6, "text": "He points out part of a safer path.", "clue": "legs" },
+				{ "weight": 0.4, "text": "He doesn't know. He just keeps shaking his head." }
+			  ]
+			}
+		  ]
+		}
+	  }
+	},
+	{
+	  "id": "road_guide",
+	  "name": "Old Road Guide",
+	  "description": "A person who offers directions to the nearest settlement. Rare.",
+	  "day_range": { "min": 2, "max": null },
+	  "player_count_range": { "min": 1, "max": 4 },
+	  "base_weight": 0.15,
+	  "possible_outcomes": [ { "id": "met", "description": "You meet someone.", "weight": 1.0 } ],
+	  "cooldown_days": 3,
+	  "unique_or_repeatable": "repeatable",
+	  "spawn": {
+		"kind": "person", "color": "d0d0d0", "size": [0.8, 1.8, 0.8], "distance": 55,
+		"found_text": "An old man with a walking stick waves you over.",
+		"dialogue": {
+		  "speaker": "Old Guide",
+		  "text": "Looking for civilization? I know the old ways.",
+		  "choices": [
+			{
+			  "label": "Ask for directions",
+			  "outcomes": [
+				{ "weight": 0.5, "text": "He draws the whole way in the sand. You memorize it.", "clue": "full" },
+				{ "weight": 0.3, "text": "He gives you a few directions, a little unsure.", "clue": "inaccurate" },
+				{ "weight": 0.2, "text": "He rambles about the old days and tells you nothing." }
+			  ]
+			},
+			{
+			  "label": "Offer a can of food for directions",
+			  "consume": [ { "id": "canned_food", "count": 1 } ],
+			  "outcomes": [
+				{ "weight": 1.0, "text": "He tells you part of the way.", "clue": "legs" }
+			  ]
+			}
+		  ]
+		}
+	  }
+	}
+  ]
+}
