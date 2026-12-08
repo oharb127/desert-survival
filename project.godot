@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="DesertSurvival"
+run/main_scene="uid://b4pru76gxo65a"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -34,6 +35,9 @@ Painter="*uid://fws6ypqbqanj"
 Audio="*uid://c0cca3u141f4"
 GameFlow="*uid://doo76uekbgq55"
 SaveGame="*uid://c8arote8y0cqv"
+Checkpoints="*uid://dirdiagj4riws"
+ScenePopup="*uid://dhlmxnk6njyua"
+Sfx="*uid://2ue2ni6skw7a"
 
 [display]
 

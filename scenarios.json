@@ -1,340 +1,463 @@
 {
   "_comment": "One file, all scenarios. See README.md for the fields. 'spawn' makes an encounter appear in the world. 'minor': true means it only appears as a small find when a distance check finds nothing. base_weight is a relative weight, not a percentage.",
   "scenarios": [
-	{
-	  "id": "desert_stranger",
-	  "name": "Desert Stranger",
-	  "description": "NOT BUILT YET (weight 0). A lone figure on the road: friendly, hostile, hallucination or supernatural.",
-	  "location_tags": ["road", "desert"],
-	  "time_window": "any",
-	  "day_range": { "min": 3, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": ["players are outdoors / traveling"],
-	  "exclusion_conditions": ["players currently in combat", "players currently sleeping"],
-	  "base_weight": 0.0,
-	  "modifiers": [
-		{ "condition": "low group reputation", "effect": "+0.05 hostile outcome weight" },
-		{ "condition": "high group reputation", "effect": "+0.05 helpful outcome weight" },
-		{ "condition": "player has low mental stability / hydration", "effect": "+0.15 hallucination chance for that player only" }
-	  ],
-	  "possible_outcomes": [
-		{ "id": "friendly_traveler", "description": "Neutral or friendly NPC. Trade, info, or simply passes by.", "weight": 0.35 },
-		{ "id": "hostile_encounter", "description": "Armed/hostile NPC, may rob or attack.", "weight": 0.30 },
-		{ "id": "individual_hallucination", "description": "Only some players perceive a threat.", "weight": 0.20 },
-		{ "id": "supernatural_real", "description": "Everyone sees it. A real supernatural event.", "weight": 0.05 },
-		{ "id": "nothing_notable", "description": "Figure disappears.", "weight": 0.10 }
-	  ],
-	  "loot": ["random consumable", "info about nearby location"],
-	  "risks": ["injury from hostile outcome"],
-	  "consequences": ["world flag: stranger_encountered"],
-	  "cooldown_days": 2,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": []
-	},
-	{
-	  "id": "abandoned_house",
-	  "name": "Abandoned House",
-	  "description": "A derelict house. Supplies, a note, or a hidden map mark.",
-	  "location_tags": ["house", "desert", "road"],
-	  "time_window": "any",
-	  "day_range": { "min": 2, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 0.6,
-	  "modifiers": [
-		{ "condition": "near road", "effect": "+0.10" },
-		{ "condition": "players have no shelter", "effect": "+0.15" }
-	  ],
-	  "possible_outcomes": [
-		{ "id": "food_water_found", "description": "Basic supplies found.", "weight": 0.6 },
-		{ "id": "nothing", "description": "Already picked clean.", "weight": 0.4 }
-	  ],
-	  "loot": ["food", "water"],
-	  "risks": [],
-	  "consequences": ["world flag: house marked as looted"],
-	  "cooldown_days": 1,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "structure", "color": "8a6a4a", "size": [6, 4, 6], "distance": 60,
-		"loot": { "hydration": 30, "hunger": 25 },
-		"clue_chance": 0.8, "lead_chance": 0.5,
-		"found_text": "You found an abandoned house.",
-		"search_text": "You search the abandoned house."
-	  }
-	},
-	{
-	  "id": "sleeping_camp_theft",
-	  "name": "Sleeping Camp Theft",
-	  "description": "NOT ACTIVE YET. If everyone sleeps with no guard, a thief may steal up to 2 items.",
-	  "location_tags": ["any"],
-	  "time_window": "night",
-	  "day_range": { "min": 0, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": ["all players asleep", "no active guard"],
-	  "exclusion_conditions": ["at least one player awake/guarding"],
-	  "base_weight": 0.2,
-	  "modifiers": [
-		{ "condition": "camp near road or populated area", "effect": "+0.10" },
-		{ "condition": "food present in inventory", "effect": "one food item becomes a priority target" }
-	  ],
-	  "possible_outcomes": [
-		{ "id": "theft_occurs", "description": "Up to 2 inventory slots stolen.", "weight": 0.70 },
-		{ "id": "thief_spotted_by_luck", "description": "A player wakes in time and scares the thief off.", "weight": 0.15 },
-		{ "id": "nothing_happens", "description": "No thief comes.", "weight": 0.15 }
-	  ],
-	  "loot": [],
-	  "risks": ["loss of up to 2 inventory slots, never a total wipeout"],
-	  "consequences": ["world flag: camp location marked as known/unsafe"],
-	  "cooldown_days": 0,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": []
-	},
-	{
-	  "id": "desert_walk_find_cave",
-	  "name": "Desert Walk - Find Cave",
-	  "description": "A cave entrance discovered while walking the desert.",
-	  "location_tags": ["desert"],
-	  "time_window": "any",
-	  "day_range": { "min": 0, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 0.5,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "cave_found", "description": "A cave entrance is discovered.", "weight": 1.0 }
-	  ],
-	  "loot": ["small amount of water", "1 food item"],
-	  "risks": [],
-	  "consequences": ["world flag: cave_location_found"],
-	  "cooldown_days": 0,
-	  "unique_or_repeatable": "unique",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "structure", "color": "3b3029", "size": [8, 5, 8], "distance": 60,
-		"loot": { "hydration": 15, "hunger": 15 },
-		"clue_chance": 0.8, "lead_chance": 0.5,
-		"found_text": "You found a cave entrance.",
-		"search_text": "You search the cave."
-	  }
-	},
-	{
-	  "id": "day2_find_abandoned_house",
-	  "name": "Day 2 - Find Abandoned House",
-	  "description": "TEST SCENARIO. Only on day 2, an abandoned house with basic supplies.",
-	  "location_tags": ["house", "desert"],
-	  "time_window": "any",
-	  "day_range": { "min": 2, "max": 2 },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 1.0,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "house_found", "description": "An abandoned house is discovered.", "weight": 1.0 }
-	  ],
-	  "loot": ["food", "water"],
-	  "risks": [],
-	  "consequences": ["world flag: day2_house_found"],
-	  "cooldown_days": 0,
-	  "unique_or_repeatable": "unique",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "structure", "color": "8a6a4a", "size": [6, 4, 6], "distance": 60,
-		"loot": { "hydration": 30, "hunger": 25 },
-		"clue_chance": 0.8, "lead_chance": 0.5,
-		"found_text": "You found an abandoned house.",
-		"search_text": "You search the abandoned house."
-	  }
-	},
-	{
-	  "id": "dead_traveler",
-	  "name": "Dead Traveler",
-	  "description": "MINOR FIND. A dead traveler with a little loot, sometimes a note.",
-	  "minor": true,
-	  "location_tags": ["any"],
-	  "time_window": "any",
-	  "day_range": { "min": 0, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 1.0,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "body_found", "description": "A body lies in the sand.", "weight": 1.0 }
-	  ],
-	  "loot": ["water", "food"],
-	  "risks": [],
-	  "consequences": [],
-	  "cooldown_days": 0,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "body", "color": "5a4a3a", "size": [2.0, 0.4, 0.8], "distance": 40,
-		"loot": { "hydration": 10, "hunger": 5 },
-		"clue_chance": 0.5, "lead_chance": 0.2,
-		"found_text": "You see a body lying in the sand.",
-		"search_text": "You search the dead traveler."
-	  }
-	},
-	{
-	  "id": "abandoned_box",
-	  "name": "Abandoned Box",
-	  "description": "MINOR FIND. An abandoned box with a little loot.",
-	  "minor": true,
-	  "location_tags": ["any"],
-	  "time_window": "any",
-	  "day_range": { "min": 0, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 1.0,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "box_found", "description": "A box sits abandoned.", "weight": 1.0 }
-	  ],
-	  "loot": ["small loot"],
-	  "risks": [],
-	  "consequences": [],
-	  "cooldown_days": 0,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "crate", "color": "7a5a2a", "size": [1.2, 1.0, 1.2], "distance": 40,
-		"loot": { "hydration": 8, "hunger": 8 },
-		"clue_chance": 0.3, "lead_chance": 0.0,
-		"found_text": "You spot an abandoned box.",
-		"search_text": "You open the box."
-	  }
-	},
-	{
-	  "id": "dead_soldier_letter",
-	  "name": "Dead Soldier",
-	  "description": "A dead soldier carrying a letter. Always gives a clue.",
-	  "location_tags": ["road", "desert"],
-	  "time_window": "any",
-	  "day_range": { "min": 1, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 0.4,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "letter_found", "description": "A letter is found on the body.", "weight": 1.0 }
-	  ],
-	  "loot": ["letter", "rations"],
-	  "risks": [],
-	  "consequences": [],
-	  "cooldown_days": 1,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "body", "color": "4a5a3a", "size": [2.0, 0.4, 0.8], "distance": 60,
-		"loot": { "hydration": 10, "hunger": 10 },
-		"clue_chance": 1.0, "lead_chance": 0.3,
-		"found_text": "A soldier's body lies ahead.",
-		"search_text": "You search the dead soldier and find a letter."
-	  }
-	},
-	{
-	  "id": "locked_treasure_box",
-	  "name": "Locked Treasure Box",
-	  "description": "A locked box hidden under a dead tree. Better loot.",
-	  "location_tags": ["desert"],
-	  "time_window": "any",
-	  "day_range": { "min": 1, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 0.3,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "box_opened", "description": "The lock gives way.", "weight": 1.0 }
-	  ],
-	  "loot": ["good supplies"],
-	  "risks": [],
-	  "consequences": [],
-	  "cooldown_days": 3,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "crate", "color": "8a6a1a", "size": [1.0, 0.8, 1.4], "distance": 60,
-		"loot": { "hydration": 20, "hunger": 20 },
-		"clue_chance": 0.6, "lead_chance": 0.5,
-		"found_text": "A box is half-buried under a dead tree.",
-		"search_text": "You break the lock and open the box."
-	  }
-	},
-	{
-	  "id": "crashed_vehicle",
-	  "name": "Crashed Vehicle",
-	  "description": "A crashed vehicle containing supplies and notes.",
-	  "location_tags": ["road"],
-	  "time_window": "any",
-	  "day_range": { "min": 1, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 0.25,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "wreck_found", "description": "A wreck by the road.", "weight": 1.0 }
-	  ],
-	  "loot": ["supplies", "notes"],
-	  "risks": [],
-	  "consequences": [],
-	  "cooldown_days": 0,
-	  "unique_or_repeatable": "unique",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "structure", "color": "4a4a50", "size": [6, 2.5, 3], "distance": 60,
-		"loot": { "hydration": 25, "hunger": 15 },
-		"clue_chance": 0.7, "lead_chance": 0.4,
-		"found_text": "You see a crashed vehicle.",
-		"search_text": "You search the wreck."
-	  }
-	},
-	{
-	  "id": "abandoned_campsite",
-	  "name": "Abandoned Campsite",
-	  "description": "An abandoned campsite with a few supplies.",
-	  "location_tags": ["desert"],
-	  "time_window": "any",
-	  "day_range": { "min": 0, "max": null },
-	  "player_count_range": { "min": 1, "max": 4 },
-	  "conditions": [],
-	  "exclusion_conditions": [],
-	  "base_weight": 0.4,
-	  "modifiers": [],
-	  "possible_outcomes": [
-		{ "id": "camp_found", "description": "Someone camped here once.", "weight": 1.0 }
-	  ],
-	  "loot": ["a few supplies"],
-	  "risks": [],
-	  "consequences": [],
-	  "cooldown_days": 1,
-	  "unique_or_repeatable": "repeatable",
-	  "required_previous_events": [],
-	  "blocked_previous_events": [],
-	  "spawn": {
-		"kind": "structure", "color": "5a6a4a", "size": [4, 1.5, 4], "distance": 60,
-		"loot": { "hydration": 12, "hunger": 12 },
-		"clue_chance": 0.5, "lead_chance": 0.3,
-		"found_text": "You find an abandoned campsite.",
-		"search_text": "You search the abandoned camp."
-	  }
-	}
+    {
+      "id": "desert_stranger",
+      "name": "Desert Stranger",
+      "description": "NOT BUILT YET (weight 0). A lone figure on the road: friendly, hostile, hallucination or supernatural.",
+      "location_tags": ["road", "desert"],
+      "time_window": "any",
+      "day_range": { "min": 3, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": ["players are outdoors / traveling"],
+      "exclusion_conditions": [
+        "players currently in combat",
+        "players currently sleeping"
+      ],
+      "base_weight": 0.0,
+      "modifiers": [
+        {
+          "condition": "low group reputation",
+          "effect": "+0.05 hostile outcome weight"
+        },
+        {
+          "condition": "high group reputation",
+          "effect": "+0.05 helpful outcome weight"
+        },
+        {
+          "condition": "player has low mental stability / hydration",
+          "effect": "+0.15 hallucination chance for that player only"
+        }
+      ],
+      "possible_outcomes": [
+        {
+          "id": "friendly_traveler",
+          "description": "Neutral or friendly NPC. Trade, info, or simply passes by.",
+          "weight": 0.35
+        },
+        {
+          "id": "hostile_encounter",
+          "description": "Armed/hostile NPC, may rob or attack.",
+          "weight": 0.3
+        },
+        {
+          "id": "individual_hallucination",
+          "description": "Only some players perceive a threat.",
+          "weight": 0.2
+        },
+        {
+          "id": "supernatural_real",
+          "description": "Everyone sees it. A real supernatural event.",
+          "weight": 0.05
+        },
+        {
+          "id": "nothing_notable",
+          "description": "Figure disappears.",
+          "weight": 0.1
+        }
+      ],
+      "loot": ["random consumable", "info about nearby location"],
+      "risks": ["injury from hostile outcome"],
+      "consequences": ["world flag: stranger_encountered"],
+      "cooldown_days": 2,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": []
+    },
+    {
+      "id": "abandoned_house",
+      "name": "Abandoned House",
+      "description": "A derelict house. Supplies, a note, or a hidden map mark.",
+      "location_tags": ["house", "desert", "road"],
+      "time_window": "any",
+      "day_range": { "min": 2, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.0,
+      "modifiers": [
+        { "condition": "near road", "effect": "+0.10" },
+        { "condition": "players have no shelter", "effect": "+0.15" }
+      ],
+      "possible_outcomes": [
+        {
+          "id": "food_water_found",
+          "description": "Basic supplies found.",
+          "weight": 0.6
+        },
+        {
+          "id": "nothing",
+          "description": "Already picked clean.",
+          "weight": 0.4
+        }
+      ],
+      "loot": ["food", "water"],
+      "risks": [],
+      "consequences": ["world flag: house marked as looted"],
+      "cooldown_days": 1,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "structure",
+        "color": "8a6a4a",
+        "size": [6, 4, 6],
+        "distance": 60,
+        "loot": { "hydration": 30, "hunger": 25 },
+        "clue_chance": 0.8,
+        "lead_chance": 0.5,
+        "found_text": "You found an abandoned house.",
+        "search_text": "You search the abandoned house."
+      }
+    },
+    {
+      "id": "sleeping_camp_theft",
+      "name": "Sleeping Camp Theft",
+      "description": "NOT ACTIVE YET. If everyone sleeps with no guard, a thief may steal up to 2 items.",
+      "location_tags": ["any"],
+      "time_window": "night",
+      "day_range": { "min": 0, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": ["all players asleep", "no active guard"],
+      "exclusion_conditions": ["at least one player awake/guarding"],
+      "base_weight": 0.2,
+      "modifiers": [
+        { "condition": "camp near road or populated area", "effect": "+0.10" },
+        {
+          "condition": "food present in inventory",
+          "effect": "one food item becomes a priority target"
+        }
+      ],
+      "possible_outcomes": [
+        {
+          "id": "theft_occurs",
+          "description": "Up to 2 inventory slots stolen.",
+          "weight": 0.7
+        },
+        {
+          "id": "thief_spotted_by_luck",
+          "description": "A player wakes in time and scares the thief off.",
+          "weight": 0.15
+        },
+        {
+          "id": "nothing_happens",
+          "description": "No thief comes.",
+          "weight": 0.15
+        }
+      ],
+      "loot": [],
+      "risks": ["loss of up to 2 inventory slots, never a total wipeout"],
+      "consequences": ["world flag: camp location marked as known/unsafe"],
+      "cooldown_days": 0,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": []
+    },
+    {
+      "id": "desert_walk_find_cave",
+      "name": "Desert Walk - Find Cave",
+      "description": "A cave entrance discovered while walking the desert.",
+      "location_tags": ["desert"],
+      "time_window": "any",
+      "day_range": { "min": 0, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.0,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "cave_found",
+          "description": "A cave entrance is discovered.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["small amount of water", "1 food item"],
+      "risks": [],
+      "consequences": ["world flag: cave_location_found"],
+      "cooldown_days": 0,
+      "unique_or_repeatable": "unique",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "structure",
+        "color": "3b3029",
+        "size": [8, 5, 8],
+        "distance": 60,
+        "loot": { "hydration": 15, "hunger": 15 },
+        "clue_chance": 0.8,
+        "lead_chance": 0.5,
+        "found_text": "You found a cave entrance.",
+        "search_text": "You search the cave."
+      }
+    },
+    {
+      "id": "day2_find_abandoned_house",
+      "name": "Day 2 - Find Abandoned House",
+      "description": "TEST SCENARIO. Only on day 2, an abandoned house with basic supplies.",
+      "location_tags": ["house", "desert"],
+      "time_window": "any",
+      "day_range": { "min": 2, "max": 2 },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.0,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "house_found",
+          "description": "An abandoned house is discovered.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["food", "water"],
+      "risks": [],
+      "consequences": ["world flag: day2_house_found"],
+      "cooldown_days": 0,
+      "unique_or_repeatable": "unique",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "structure",
+        "color": "8a6a4a",
+        "size": [6, 4, 6],
+        "distance": 60,
+        "loot": { "hydration": 30, "hunger": 25 },
+        "clue_chance": 0.8,
+        "lead_chance": 0.5,
+        "found_text": "You found an abandoned house.",
+        "search_text": "You search the abandoned house."
+      }
+    },
+    {
+      "id": "dead_traveler",
+      "name": "Dead Traveler",
+      "description": "MINOR FIND. A dead traveler with a little loot, sometimes a note.",
+      "minor": true,
+      "location_tags": ["any"],
+      "time_window": "any",
+      "day_range": { "min": 0, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 1.0,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "body_found",
+          "description": "A body lies in the sand.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["water", "food"],
+      "risks": [],
+      "consequences": [],
+      "cooldown_days": 0,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "body",
+        "color": "5a4a3a",
+        "size": [2.0, 0.4, 0.8],
+        "distance": 40,
+        "loot": { "hydration": 10, "hunger": 5 },
+        "clue_chance": 0.5,
+        "lead_chance": 0.2,
+        "found_text": "You see a body lying in the sand.",
+        "search_text": "You search the dead traveler."
+      }
+    },
+    {
+      "id": "abandoned_box",
+      "name": "Abandoned Box",
+      "description": "MINOR FIND. An abandoned box with a little loot.",
+      "minor": true,
+      "location_tags": ["any"],
+      "time_window": "any",
+      "day_range": { "min": 0, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 1.0,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "box_found",
+          "description": "A box sits abandoned.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["small loot"],
+      "risks": [],
+      "consequences": [],
+      "cooldown_days": 0,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "crate",
+        "color": "7a5a2a",
+        "size": [1.2, 1.0, 1.2],
+        "distance": 40,
+        "loot": { "hydration": 8, "hunger": 8 },
+        "clue_chance": 0.3,
+        "lead_chance": 0.0,
+        "found_text": "You spot an abandoned box.",
+        "search_text": "You open the box."
+      }
+    },
+    {
+      "id": "dead_soldier_letter",
+      "name": "Dead Soldier",
+      "description": "A dead soldier carrying a letter. Always gives a clue.",
+      "location_tags": ["road", "desert"],
+      "time_window": "any",
+      "day_range": { "min": 1, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.4,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "letter_found",
+          "description": "A letter is found on the body.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["letter", "rations"],
+      "risks": [],
+      "consequences": [],
+      "cooldown_days": 1,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "body",
+        "color": "4a5a3a",
+        "size": [2.0, 0.4, 0.8],
+        "distance": 60,
+        "loot": { "hydration": 10, "hunger": 10 },
+        "clue_chance": 1.0,
+        "lead_chance": 0.3,
+        "found_text": "A soldier's body lies ahead.",
+        "search_text": "You search the dead soldier and find a letter."
+      }
+    },
+    {
+      "id": "locked_treasure_box",
+      "name": "Locked Treasure Box",
+      "description": "A locked box hidden under a dead tree. Better loot.",
+      "location_tags": ["desert"],
+      "time_window": "any",
+      "day_range": { "min": 1, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.3,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "box_opened",
+          "description": "The lock gives way.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["good supplies"],
+      "risks": [],
+      "consequences": [],
+      "cooldown_days": 3,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "crate",
+        "color": "8a6a1a",
+        "size": [1.0, 0.8, 1.4],
+        "distance": 60,
+        "loot": { "hydration": 20, "hunger": 20 },
+        "clue_chance": 0.6,
+        "lead_chance": 0.5,
+        "found_text": "A box is half-buried under a dead tree.",
+        "search_text": "You break the lock and open the box."
+      }
+    },
+    {
+      "id": "crashed_vehicle",
+      "name": "Crashed Vehicle",
+      "description": "A crashed vehicle containing supplies and notes.",
+      "location_tags": ["road"],
+      "time_window": "any",
+      "day_range": { "min": 1, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.0,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "wreck_found",
+          "description": "A wreck by the road.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["supplies", "notes"],
+      "risks": [],
+      "consequences": [],
+      "cooldown_days": 0,
+      "unique_or_repeatable": "unique",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "structure",
+        "color": "4a4a50",
+        "size": [6, 2.5, 3],
+        "distance": 60,
+        "loot": { "hydration": 25, "hunger": 15 },
+        "clue_chance": 0.7,
+        "lead_chance": 0.4,
+        "found_text": "You see a crashed vehicle.",
+        "search_text": "You search the wreck."
+      }
+    },
+    {
+      "id": "abandoned_campsite",
+      "name": "Abandoned Campsite",
+      "description": "An abandoned campsite with a few supplies.",
+      "location_tags": ["desert"],
+      "time_window": "any",
+      "day_range": { "min": 0, "max": null },
+      "player_count_range": { "min": 1, "max": 4 },
+      "conditions": [],
+      "exclusion_conditions": [],
+      "base_weight": 0.0,
+      "modifiers": [],
+      "possible_outcomes": [
+        {
+          "id": "camp_found",
+          "description": "Someone camped here once.",
+          "weight": 1.0
+        }
+      ],
+      "loot": ["a few supplies"],
+      "risks": [],
+      "consequences": [],
+      "cooldown_days": 1,
+      "unique_or_repeatable": "repeatable",
+      "required_previous_events": [],
+      "blocked_previous_events": [],
+      "spawn": {
+        "kind": "structure",
+        "color": "5a6a4a",
+        "size": [4, 1.5, 4],
+        "distance": 60,
+        "loot": { "hydration": 12, "hunger": 12 },
+        "clue_chance": 0.5,
+        "lead_chance": 0.3,
+        "found_text": "You find an abandoned campsite.",
+        "search_text": "You search the abandoned camp."
+      }
+    }
   ]
 }

@@ -8,8 +8,9 @@ var awake_label
 func _ready():
 	panel = PanelContainer.new()
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.08, 0.9)
-	style.set_border_width_all(0)
+	style.bg_color = Color(0.05, 0.04, 0.03, 0.85)
+	style.border_color = Color("6a5a40")
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(4)
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", style)
@@ -26,7 +27,7 @@ func _ready():
 	title.text = "SURVIVAL"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 16)
-	title.add_theme_color_override("font_color", Color("e8e0d0"))
+	title.add_theme_color_override("font_color", Color("e0c890"))
 	vbox.add_child(title)
 
 	var compass = Control.new()
@@ -38,7 +39,7 @@ func _ready():
 	for stat in STATS:
 		var row = PanelContainer.new()
 		var rstyle = StyleBoxFlat.new()
-		rstyle.bg_color = Color(1, 1, 1, 0.05)
+		rstyle.bg_color = Color(0.9, 0.85, 0.7, 0.07)
 		rstyle.set_border_width_all(2)
 		rstyle.border_color = Color(0, 0, 0, 0)
 		rstyle.set_content_margin_all(3)
@@ -69,6 +70,10 @@ func _ready():
 
 func _input(event):
 	if event is InputEventKey and event.keycode == KEY_ALT and event.location == KEY_LOCATION_LEFT:
+		if event.pressed and not panel.visible:
+			Sfx.play("open")
+		elif not event.pressed and panel.visible:
+			Sfx.play("close")
 		panel.visible = event.pressed
 
 func _process(_d):

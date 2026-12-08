@@ -6,9 +6,24 @@ const JUMP_VELOCITY = 4.5
 const MOUSE_SENS = 0.002
 
 @onready var head = $Head
+var prompt
 
 func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var layer = CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	prompt = Label.new()
+	var sb = StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.04, 0.03, 0.8)
+	sb.border_color = Color("c8a860")
+	sb.set_border_width_all(1)
+	sb.set_content_margin_all(8)
+	prompt.add_theme_stylebox_override("normal", sb)
+	prompt.add_theme_font_size_override("font_size", 18)
+	prompt.add_theme_color_override("font_color", Color("e8e0d0"))
+	prompt.visible = false
+	layer.add_child(prompt)
 
 func _input(event):
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -19,6 +34,25 @@ func _input(event):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
 		_try_search()
+
+func _process(_d):
+	var txt = ""
+	if not (Stats.sleeping or Stats.menu_open or Stats.is_dead()):
+		var node = _nearest_searchable()
+		if node != null:
+			if node.get_meta("kind", "structure") == "cache":
+				txt = "[E]  Dig up"
+			elif node.get_meta("spawn", {}).get("kind", "structure") == "person":
+				txt = "[E]  Talk"
+			else:
+				txt = "[E]  Search"
+		elif Checkpoints.nearest_in_reach(global_position) != null:
+			txt = "[E]  Search"
+	prompt.visible = txt != ""
+	if prompt.visible:
+		prompt.text = txt
+		var vp = get_viewport().get_visible_rect().size
+		prompt.position = Vector2((vp.x - prompt.size.x) / 2.0, vp.y * 0.62)
 
 func _physics_process(delta):
 	if not is_on_floor():
@@ -45,45 +79,64 @@ func _physics_process(delta):
 	velocity.z = direction.z * speed
 	move_and_slide()
 
-func _loot_message(base, res):
-	var msg = base
-	if res["got"].size() > 0:
-		msg += "\nFound: " + ", ".join(res["got"])
-	else:
-		msg += "\nYou find nothing useful."
-	if res["lost"].size() > 0:
-		msg += "\nNo room for: " + ", ".join(res["lost"])
-	return msg
+func _loot_lines(res):
+	var out = []
+	for g in res["got"]:
+		out.append(g)
+	for l in res["lost"]:
+		out.append("No room for: " + l)
+	return out
+
+func _nearest_searchable():
+	var best = null
+	var best_d = Checkpoints.reach
+	for node in get_tree().get_nodes_in_group("searchable"):
+		if node.get_meta("searched"):
+			continue
+		var d = Checkpoints.edge_distance(node, global_position)
+		if d <= best_d:
+			best_d = d
+			best = node
+	return best
 
 func _try_search():
 	if Stats.sleeping or Stats.menu_open:
 		return
-	for node in get_tree().get_nodes_in_group("searchable"):
-		if node.get_meta("searched"):
-			continue
-		if global_position.distance_to(node.global_position) >= 8.0:
-			continue
-		if node.get_meta("kind", "structure") == "cache":
-			node.set_meta("searched", true)
-			Leads.complete(node)
-			node.queue_free()
-			var cres = Inventory.add_many(Items.roll_loot({"hydration": 30, "hunger": 25}, "cache"))
-			ScenarioManager.message.emit(_loot_message("You dug up the cache.", cres))
-			return
-		var s = node.get_meta("scenario")
-		var sp = node.get_meta("spawn")
-		if sp.get("kind", "structure") == "person":
-			Dialogue.open(node)
-			return
-		node.set_meta("searched", true)
-		var res = Inventory.add_many(Items.roll_loot(sp.get("loot", {}), sp.get("kind", "structure")))
-		var msg = _loot_message(sp.get("search_text", "You search it."), res)
-		if randf() < sp.get("lead_chance", 0.0):
-			Leads.add_random_lead()
-			msg += "\nA map mark was added to your compass (hold Left Alt)."
-		if randf() < sp.get("clue_chance", 0.0):
-			var clue = Clues.add_random_clue(s["name"])
-			if clue != null:
-				msg += "\nYou found a note. Press J to read it."
-		ScenarioManager.message.emit(msg)
+	var node = _nearest_searchable()
+	if node == null:
+		Checkpoints.try_interact(self)
 		return
+	if node.get_meta("kind", "structure") == "cache":
+		node.set_meta("searched", true)
+		Leads.complete(node)
+		node.queue_free()
+		var cres = Inventory.add_many(Items.roll_loot({"hydration": 30, "hunger": 25}, "cache"))
+		var clines = _loot_lines(cres)
+		if clines.is_empty():
+			clines.append("Nothing useful")
+		ScenePopup.show_scene("loot", "Buried Cache", "You dug up the cache.", clines)
+		return
+	var s = node.get_meta("scenario")
+	var sp = node.get_meta("spawn")
+	if sp.get("kind", "structure") == "person":
+		Dialogue.open(node)
+		return
+	node.set_meta("searched", true)
+	var res = Inventory.add_many(Items.roll_loot(sp.get("loot", {}), sp.get("kind", "structure")))
+	var lines = _loot_lines(res)
+	var text = sp.get("search_text", "You search it.")
+	var scene = "loot"
+	if res["got"].size() == 0:
+		scene = "empty"
+	if randf() < sp.get("lead_chance", 0.0):
+		Leads.add_random_lead()
+		lines.append("A map mark was added to your compass (hold Left Alt)")
+	if randf() < sp.get("clue_chance", 0.0):
+		var clue = Clues.add_random_clue(s["name"])
+		if clue != null:
+			scene = "letter"
+			text += "\n\n" + clue["text"]
+			lines.append("New note in your journal (J)")
+	if lines.is_empty():
+		lines.append("Nothing useful")
+	ScenePopup.show_scene(scene, s["name"], text, lines)

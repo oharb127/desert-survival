@@ -91,4 +91,4 @@ func _process(_d):
 			node.set_meta("discovered", true)
 			var s = node.get_meta("scenario")
 			var sp = node.get_meta("spawn")
-			ScenarioManager.message.emit("%s\nPress E to talk or search" % sp.get("found_text", "You found: " + s["name"]))
+			ScenarioManager.message.emit("%s\nWalk up to it and press E." % sp.get("found_text", "You found: " + s["name"]))
